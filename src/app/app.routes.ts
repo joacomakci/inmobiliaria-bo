@@ -30,6 +30,24 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/leads/lead-detail/lead-detail').then((m) => m.LeadDetail),
       },
+            {
+        path: 'properties',
+        canActivate: [roleGuard('admin', 'editor', 'agente')],
+        loadComponent: () =>
+          import('./features/properties/properties/properties').then((m) => m.Properties),
+      },
+            {
+        path: 'properties/new',
+        canActivate: [roleGuard('admin', 'editor')],
+        loadComponent: () =>
+          import('./features/properties/property-form/property-form').then((m) => m.PropertyForm),
+      },
+      {
+        path: 'properties/:id/edit',
+        canActivate: [roleGuard('admin', 'editor')],
+        loadComponent: () =>
+          import('./features/properties/property-form/property-form').then((m) => m.PropertyForm),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

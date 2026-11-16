@@ -6,6 +6,7 @@ export interface PropertyImage {
   id: string;
   url: string;
   order: number;
+  createdAt?: string;
 }
 
 export interface Agent {
@@ -37,4 +38,23 @@ export interface Property {
   agent: Agent;
   images: PropertyImage[];
   createdAt: string;
+}
+
+// Lo que se envía al crear o editar (el backend rechaza campos que no conoce)
+export interface PropertyPayload {
+  title: string;
+  description: string;
+  type: PropertyType;
+  operation: PropertyOperation;
+  status: PropertyStatus;
+  price: number;
+  currency: string;
+  address: string;
+  city: string;
+  neighborhood: string | null;
+  areaM2: number | null;
+  rooms: number | null;
+  bathrooms: number | null;
+  featured: boolean;
+  agentId: string;
 }

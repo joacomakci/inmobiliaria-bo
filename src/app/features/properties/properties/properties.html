@@ -1,0 +1,135 @@
+<header class="page-heading head">
+  <div>
+    <h1>Propiedades</h1>
+    <p class="subtitle">Todo el catálogo de la inmobiliaria.</p>
+  </div>
+
+  @if (canEdit()) {
+    <a routerLink="/properties/new" class="btn btn--primary">Nueva propiedad</a>
+  }
+</header>
+
+<div class="filters">
+  <input
+    type="search"
+    class="field filters__search"
+    placeholder="Buscar por título, dirección o barrio..."
+    aria-label="Buscar propiedades"
+    (input)="onSearch($event)"
+  />
+
+  <select class="field" aria-label="Operación" (change)="onOperation($event)">
+    <option value="">Venta y alquiler</option>
+    @for (item of operations; track item) {
+      <option [value]="item">{{ operationLabels[item] }}</option>
+    }
+  </select>
+
+  <select class="field" aria-label="Tipo" (change)="onType($event)">
+    <option value="">Todos los tipos</option>
+    @for (item of types; track item) {
+      <option [value]="item">{{ typeLabels[item] }}</option>
+    }
+  </select>
+
+  <select class="field" aria-label="Estado" (change)="onStatus($event)">
+    <option value="">Todos los estados</option>
+    @for (item of statuses; track item) {
+      <option [value]="item">{{ statusLabels[item] }}</option>
+    }
+  </select>
+</div>
+
+@if (loading()) {
+  <p class="state">Cargando propiedades...</p>
+}
+
+@if (error()) {
+  <p class="state state--error">
+    No pudimos cargar las propiedades. Revisá que el backend esté corriendo.
+  </p>
+}
+
+@if (actionError()) {
+  <p class="state state--error">{{ actionError() }}</p>
+}
+
+@if (!loading() && !error()) {
+  <p class="count">
+    {{ filtered().length }} de {{ properties().length }}
+    {{ properties().length === 1 ? 'propiedad' : 'propiedades' }}
+  </p>
+
+  @if (filtered().length === 0) {
+    <p class="state">No hay propiedades con estos filtros.</p>
+  } @else {
+    <div class="panel table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Propiedad</th>
+            <th>Tipo</th>
+            <th>Precio</th>
+            <th>Estado</th>
+            <th>Agente</th>
+            @if (canEdit()) {
+              <th></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (property of filtered(); track property.id) {
+            <tr>
+              <td>
+                <div class="cell">
+                  <div class="thumb">
+                    @if (property.images.length > 0) {
+                      <img [src]="property.images[0].url" [alt]="property.title" />
+                    } @else {
+                      {{ property.title.slice(0, 2).toUpperCase() }}
+                    }
+                  </div>
+                  <div class="cell__info">
+                    <strong>{{ property.title }}</strong>
+                    <span>{{ property.address }}, {{ property.neighborhood ?? property.city }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                {{ typeLabels[property.type] }}
+                <span class="muted">· {{ operationLabels[property.operation] }}</span>
+              </td>
+              <td class="nowrap">
+                {{ property.currency }} {{ property.price | number }}
+                @if (property.operation === 'alquiler') {
+                  <span class="muted">/ mes</span>
+                }
+              </td>
+              <td>
+                <span class="badge badge--{{ property.status }}">
+                  {{ statusLabels[property.status] }}
+                </span>
+              </td>
+              <td>{{ property.agent.firstName }} {{ property.agent.lastName }}</td>
+              @if (canEdit()) {
+                <td class="actions">
+                  <a class="link" [routerLink]="['/properties', property.id, 'edit']">Editar</a>
+                  @if (isAdmin()) {
+                    <button
+                      type="button"
+                      class="link-danger"
+                      [disabled]="deletingId() === property.id"
+                      (click)="remove(property)"
+                    >
+                      {{ deletingId() === property.id ? 'Eliminando...' : 'Eliminar' }}
+                    </button>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
