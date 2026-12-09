@@ -1,5 +1,13 @@
 import { LeadSource, LeadStatus } from './lead.model';
 import { PropertyOperation, PropertyStatus, PropertyType } from './property.model';
+import { UserRole } from './user.model';
+
+
+export const ROLE_LABELS: Record<UserRole, string> = {
+  admin: 'Administrador',
+  agente: 'Agente',
+  editor: 'Editor',
+};
 
 export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
   nuevo: 'Nuevo',

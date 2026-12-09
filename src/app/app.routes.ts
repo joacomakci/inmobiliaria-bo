@@ -24,6 +24,16 @@ export const routes: Routes = [
         canActivate: [roleGuard('admin', 'agente')],
         loadComponent: () => import('./features/leads/leads/leads').then((m) => m.Leads),
       },
+            {
+        path: 'users',
+        canActivate: [roleGuard('admin')],
+        loadComponent: () => import('./features/users/users/users').then((m) => m.Users),
+      },
+            {
+        path: 'agents',
+        canActivate: [roleGuard('admin')],
+        loadComponent: () => import('./features/agents/agents/agents').then((m) => m.Agents),
+      },
       {
         path: 'leads/:id',
         canActivate: [roleGuard('admin', 'agente')],

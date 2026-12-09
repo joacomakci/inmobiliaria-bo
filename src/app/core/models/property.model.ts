@@ -16,6 +16,19 @@ export interface Agent {
   email: string;
   phone?: string | null;
   photoUrl?: string | null;
+  createdAt?: string;
+  // usuario del panel vinculado (si el agente puede iniciar sesión)
+  user?: { id: string; email: string; role: 'admin' | 'agente' | 'editor' } | null;
+}
+
+// Lo que se envía al crear o editar un agente
+export interface AgentPayload {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  photoUrl: string | null;
+  userId: string | null;
 }
 
 export interface Property {

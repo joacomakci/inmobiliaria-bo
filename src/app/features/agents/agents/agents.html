@@ -1,0 +1,151 @@
+<header class="page-heading head">
+  <div>
+    <h1>Agentes</h1>
+    <p class="subtitle">Equipo comercial al que se asignan propiedades y consultas.</p>
+  </div>
+
+  <button type="button" class="btn btn--primary" (click)="openCreate()">Nuevo agente</button>
+</header>
+
+@if (message()) {
+  <p class="notice">{{ message() }}</p>
+}
+
+@if (formError() && !panelOpen()) {
+  <p class="notice notice--error">{{ formError() }}</p>
+}
+
+@if (panelOpen()) {
+  <form class="panel form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h2>{{ editing() ? 'Editar agente' : 'Nuevo agente' }}</h2>
+
+    @if (formError()) {
+      <p class="notice notice--error">{{ formError() }}</p>
+    }
+
+    <div class="grid">
+      <div class="group">
+        <label for="firstName">Nombre</label>
+        <input id="firstName" type="text" class="field" formControlName="firstName" />
+        @if (isInvalid('firstName')) {
+          <span class="error">Ingresá el nombre</span>
+        }
+      </div>
+
+      <div class="group">
+        <label for="lastName">Apellido</label>
+        <input id="lastName" type="text" class="field" formControlName="lastName" />
+        @if (isInvalid('lastName')) {
+          <span class="error">Ingresá el apellido</span>
+        }
+      </div>
+
+      <div class="group">
+        <label for="email">Email</label>
+        <input id="email" type="email" class="field" formControlName="email" />
+        @if (isInvalid('email')) {
+          <span class="error">Ingresá un email válido</span>
+        }
+      </div>
+
+      <div class="group">
+        <label for="phone">Teléfono (opcional)</label>
+        <input id="phone" type="tel" class="field" formControlName="phone" />
+      </div>
+
+      <div class="group">
+        <label for="photoUrl">URL de la foto (opcional)</label>
+        <input id="photoUrl" type="text" class="field" formControlName="photoUrl" />
+      </div>
+
+      <div class="group">
+        <label for="userId">Usuario del panel (opcional)</label>
+        <select id="userId" class="field" formControlName="userId">
+          <option value="">Sin usuario vinculado</option>
+          @for (user of availableUsers(); track user.id) {
+            <option [value]="user.id">{{ user.email }}</option>
+          }
+        </select>
+        <span class="hint">
+          Solo aparecen usuarios con rol Agente que no estén vinculados a otro agente.
+        </span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn--outline" (click)="close()">Cancelar</button>
+      <button type="submit" class="btn btn--primary" [disabled]="saving()">
+        {{ saving() ? 'Guardando...' : editing() ? 'Guardar cambios' : 'Crear agente' }}
+      </button>
+    </div>
+  </form>
+}
+
+@if (loading()) {
+  <p class="state">Cargando agentes...</p>
+}
+
+@if (error()) {
+  <p class="state state--error">
+    No pudimos cargar los agentes. Revisá que el backend esté corriendo.
+  </p>
+}
+
+@if (!loading() && !error()) {
+  @if (agents().length === 0) {
+    <p class="state">Todavía no hay agentes cargados.</p>
+  } @else {
+    <div class="panel table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Agente</th>
+            <th>Contacto</th>
+            <th>Usuario vinculado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (agent of agents(); track agent.id) {
+            <tr>
+              <td>
+                <div class="person">
+                  @if (agent.photoUrl) {
+                    <img class="avatar" [src]="agent.photoUrl" [alt]="agent.firstName" />
+                  } @else {
+                    <span class="avatar avatar--initials">{{ initials(agent) }}</span>
+                  }
+                  <strong>{{ agent.firstName }} {{ agent.lastName }}</strong>
+                </div>
+              </td>
+              <td>
+                {{ agent.email }}
+                @if (agent.phone) {
+                  <span class="muted block">{{ agent.phone }}</span>
+                }
+              </td>
+              <td>
+                @if (agent.user) {
+                  <span class="linked">{{ agent.user.email }}</span>
+                } @else {
+                  <span class="muted">Sin usuario</span>
+                }
+              </td>
+              <td class="actions-cell">
+                <button type="button" class="link" (click)="openEdit(agent)">Editar</button>
+                <button
+                  type="button"
+                  class="link link--danger"
+                  [disabled]="deletingId() === agent.id"
+                  (click)="remove(agent)"
+                >
+                  {{ deletingId() === agent.id ? 'Eliminando...' : 'Eliminar' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

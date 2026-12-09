@@ -1,0 +1,125 @@
+<header class="page-heading head">
+  <div>
+    <h1>Usuarios</h1>
+    <p class="subtitle">Quién puede entrar al panel y con qué permisos.</p>
+  </div>
+
+  <button type="button" class="btn btn--primary" (click)="openCreate()">Nuevo usuario</button>
+</header>
+
+@if (message()) {
+  <p class="notice">{{ message() }}</p>
+}
+
+@if (panelOpen()) {
+  <form class="panel form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h2>{{ editing() ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+
+    @if (editingSelf()) {
+      <p class="hint">Es tu propia cuenta: no podés cambiar tu rol ni desactivarla.</p>
+    }
+
+    @if (formError()) {
+      <p class="notice notice--error">{{ formError() }}</p>
+    }
+
+    <div class="grid">
+      <div class="group">
+        <label for="email">Email</label>
+        <input id="email" type="email" class="field" formControlName="email" />
+        @if (isInvalid('email')) {
+          <span class="error">Ingresá un email válido</span>
+        }
+      </div>
+
+      <div class="group">
+        <label for="password">
+          {{ editing() ? 'Nueva contraseña (opcional)' : 'Contraseña' }}
+        </label>
+        <input
+          id="password"
+          type="password"
+          class="field"
+          autocomplete="new-password"
+          formControlName="password"
+        />
+        @if (isInvalid('password')) {
+          <span class="error">Mínimo 8 caracteres</span>
+        }
+      </div>
+
+      <div class="group">
+        <label for="role">Rol</label>
+        <select id="role" class="field" formControlName="role">
+          @for (item of roles; track item) {
+            <option [value]="item">{{ roleLabels[item] }}</option>
+          }
+        </select>
+      </div>
+
+      @if (editing()) {
+        <label class="check">
+          <input type="checkbox" formControlName="active" />
+          Usuario activo (puede iniciar sesión)
+        </label>
+      }
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn--outline" (click)="close()">Cancelar</button>
+      <button type="submit" class="btn btn--primary" [disabled]="saving()">
+        {{ saving() ? 'Guardando...' : editing() ? 'Guardar cambios' : 'Crear usuario' }}
+      </button>
+    </div>
+  </form>
+}
+
+@if (loading()) {
+  <p class="state">Cargando usuarios...</p>
+}
+
+@if (error()) {
+  <p class="state state--error">
+    No pudimos cargar los usuarios. Revisá que el backend esté corriendo.
+  </p>
+}
+
+@if (!loading() && !error()) {
+  <div class="panel table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Rol</th>
+          <th>Estado</th>
+          <th>Creado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr>
+            <td>
+              {{ user.email }}
+              @if (isMe(user)) {
+                <span class="me">Vos</span>
+              }
+            </td>
+            <td>
+              <span class="role role--{{ user.role }}">{{ roleLabels[user.role] }}</span>
+            </td>
+            <td>
+              <span class="status" [class.status--off]="!user.active">
+                {{ user.active ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td class="muted">{{ user.createdAt | date: 'dd/MM/yyyy' }}</td>
+            <td class="actions-cell">
+              <button type="button" class="link" (click)="openEdit(user)">Editar</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
