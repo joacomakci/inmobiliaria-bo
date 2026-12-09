@@ -8,8 +8,9 @@ export class PropertiesService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/properties`;
 
+  // '/all' trae todos los estados; la ruta base es la pública (solo disponibles)
   findAll() {
-    return this.http.get<Property[]>(this.baseUrl);
+    return this.http.get<Property[]>(`${this.baseUrl}/all`);
   }
 
   findOne(id: string) {
