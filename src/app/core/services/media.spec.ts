@@ -1,12 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { Media } from './media';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { MediaService } from './media';
 
-describe('Media', () => {
-  let service: Media;
+describe('MediaService', () => {
+  let service: MediaService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(Media);
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(MediaService);
   });
 
   it('should be created', () => {
