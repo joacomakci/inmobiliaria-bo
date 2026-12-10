@@ -12,6 +12,7 @@ describe('LeadsChart', () => {
 
     fixture = TestBed.createComponent(LeadsChart);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('data', [{ date: '2026-01-01', count: 2 }]);
     await fixture.whenStable();
   });
 
